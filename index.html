@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Quran Pro | Premium Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --quran-font: 'Amiri', serif;
+            --ui-font: 'Plus Jakarta Sans', sans-serif;
+            --emerald-primary: #10b981;
+        }
+        body {
+            font-family: var(--ui-font);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+            background-color: #f8fafc;
+        }
+        .arabic-text {
+            font-family: var(--quran-font);
+            direction: rtl;
+            line-height: 2.5;
+            word-spacing: 4px;
+        }
+        /* Mode Transitions */
+        .dark-mode {
+            background-color: #0c0f17;
+            color: #f8fafc;
+        }
+        .dark-mode .card {
+            background-color: #1a1f2e;
+            border-color: #2d3748;
+        }
+        .dark-mode nav,
+        .dark-mode header {
+            background-color: rgba(12, 15, 23, 0.8);
+            border-color: #1e293b;
+        }
+        .safe-bottom {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        .fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .active-nav {
+            color: var(--emerald-primary) !important;
+        }
+        .active-nav svg {
+            stroke: var(--emerald-primary);
+            fill: rgba(16, 185, 129, 0.1);
+        }
+        .glass {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+        @keyframes spin-slow {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+        }
+    </style>
+</head>
+<body class="transition-colors duration-500 overflow-x-hidden">
+    <!-- Desktop/Tablet Header -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 glass border-b border-slate-200 dark:border-slate-800 h-16 flex items-center px-4 md:px-8">
+        <div class="flex items-center gap-3 cursor-pointer select-none" onclick="app.showHome()">
+            <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20">ق</div>
+            <h1 class="text-xl font-bold tracking-tight hidden sm:block">Quran<span class="text-emerald-600">Pro</span></h1>
+        </div>
+        <div class="flex-1 max-w-lg mx-auto px-4 hidden sm:block">
+            <div class="relative">
+                <input type="text" id="desktopSearch" placeholder="Search by name or number..." class="w-full bg-slate-100 dark:bg-slate-800/50 border-none rounded-2xl py-2 px-11 focus:ring-2 focus:ring-emerald-500/50 transition-all outline-none text-sm">
+                <svg class="absolute left-4 top-2.5 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+        <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:scale-105 transition-all ml-auto sm:ml-0">
+            <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"></svg>
+        </button>
+    </header>
+    <!-- Mobile Search Bar -->
+    <div id="mobileSearchContainer" class="p-4 sm:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 hidden fade-in">
+        <input type="text" id="mobileSearch" placeholder="Type Surah name (e.g. Mulk)..." class="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-2xl py-3 px-5 outline-none font-medium">
+    </div>
+    <!-- Main Content -->
+    <main class="flex-1 safe-bottom overflow-x-hidden">
+        <!-- Home / Surah List -->
+        <section id="homeView" class="max-w-6xl mx-auto p-5 md:p-10">
+            <div class="mb-8 flex items-end justify-between">
+                <div>
+                    <h2 class="text-3xl font-extrabold tracking-tight">Assalamu Alaikum</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Which Surah would you like to read today?</p>
+                </div>
+            </div>
+            <div id="surahGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Skeletons generated via JS -->
+            </div>
+        </section>
+        <!-- Reader View -->
+        <section id="readerView" class="hidden max-w-4xl mx-auto fade-in">
+            <div class="p-4 sm:hidden">
+                <button onclick="app.showHome()" class="flex items-center gap-1 text-emerald-600 font-bold text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to Library
+                </button>
+            </div>
+            <!-- Surah Hero -->
+            <div id="surahHero" class="relative mx-4 sm:mx-0 overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-800 p-10 sm:rounded-[3rem] text-white text-center shadow-2xl shadow-emerald-900/20 mb-10">
+                <div class="relative z-10">
+                    <h2 id="arTitle" class="arabic-text text-6xl md:text-8xl mb-6 leading-tight drop-shadow-lg"></h2>
+                    <h3 id="enTitle" class="text-3xl font-extrabold tracking-tight"></h3>
+                    <div id="subTitle" class="mt-3 flex items-center justify-center gap-3 text-[10px] font-black uppercase tracking-[0.2em] opacity-70">
+                        <span id="metaType"></span>
+                        <span class="w-1 h-1 bg-white rounded-full"></span>
+                        <span id="metaVerses"></span>
+                    </div>
+                    <div id="bismillah" class="arabic-text text-4xl mt-12 opacity-90 border-t border-white/10 pt-10">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+                    <!-- Play Full Surah Button -->
+                    <div class="mt-10">
+                        <button id="playFullSurahBtn" class="inline-flex items-center gap-3 px-8 py-4 bg-white/25 hover:bg-white/35 backdrop-blur-md rounded-2xl text-white font-bold text-lg shadow-xl active:scale-95 transition-all">
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            Play Full Surah
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute -top-24 -left-24 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-emerald-400/10 rounded-full blur-3xl"></div>
+            </div>
+            <div id="ayahContainer" class="px-6 space-y-16 lg:space-y-20">
+                <!-- Verses load here -->
+            </div>
+        </section>
+    </main>
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="fixed bottom-0 inset-x-0 h-16 bg-white/90 dark:bg-slate-900/90 glass border-t border-slate-200 dark:border-slate-800 flex items-center justify-around sm:hidden z-50 pb-safe">
+        <button onclick="app.showHome()" class="flex flex-col items-center gap-1 active-nav" id="navHome">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="text-[10px] font-bold">Discover</span>
+        </button>
+        <button onclick="app.toggleMobileSearch()" class="flex flex-col items-center gap-1 text-slate-400" id="navSearch">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span class="text-[10px] font-bold">Search</span>
+        </button>
+    </nav>
+    <!-- Audio Player -->
+    <div id="audioPlayer" class="fixed bottom-20 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-8 sm:w-80 bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 transform translate-y-48 transition-all duration-700 z-[60]">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-emerald-600 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-emerald-500/20">
+                <svg id="audioIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p id="playSurah" class="font-bold text-sm truncate">Surah Name</p>
+                <p id="playAyah" class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Ayah 1</p>
+                <div class="mt-2 bg-slate-100 dark:bg-slate-900 h-1 rounded-full overflow-hidden">
+                    <div id="audioProg" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1">
+                <button id="mainPlayBtn" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
+                    <svg id="mPlayIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </button>
+                <button onclick="app.closeAudio()" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-red-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <audio id="audioEl" class="hidden"></audio>
+    </div>
+    <footer class="text-center py-4 text-sm text-slate-500 dark:text-slate-400">
+        Made By Ibrahim Khan - © <span id="currentYear"></span>
+    </footer>
+    <script>
+        const API_BASE = 'https://api.alquran.cloud/v1';
+        const app = {
+            surahs: [],
+            currentSurahId: null,
+            isDark: false,
+            isFullSurahPlaying: false,
+            init() {
+                this.setupTheme();
+                this.setupSearch();
+                this.setupAudio();
+                this.fetchIndex();
+                this.renderSkeletons();
+                document.getElementById('playFullSurahBtn').addEventListener('click', () => {
+                    if (!this.currentSurahId) return;
+                    const surah = this.surahs.find(s => s.number === this.currentSurahId);
+                    if (!surah) return;
+                    const fullUrl = `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${this.currentSurahId}.mp3`;
+                    this.playAudio(fullUrl, surah.englishName, 'Full');
+                    this.isFullSurahPlaying = true;
+                });
+            },
+            setupTheme() {
+                const btn = document.getElementById('themeToggle');
+                const icon = document.getElementById('themeIcon');
+                const update = (dark) => {
+                    this.isDark = dark;
+                    document.body.classList.toggle('dark-mode', dark);
+                    localStorage.theme = dark ? 'dark' : 'light';
+                    icon.innerHTML = dark ?
+                        '<path d="M12 3v1m0 18v1m9-9h1m-18 0h1m11.364-7.364l-.707.707M6.343 17.657l-.707.707M16.95 17.657l.707.707M7.05 7.05l.707.707M15 12a3 3 0 11-6 0 3 3 0 016 0z" />' :
+                        '<path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+                };
+                update(localStorage.theme === 'dark' || (!localStorage.theme && window.matchMedia('(prefers-color-scheme: dark)').matches));
+                btn.onclick = () => update(!this.isDark);
+            },
+            renderSkeletons() {
+                const grid = document.getElementById('surahGrid');
+                grid.innerHTML = Array(12).fill(0).map(() => `
+                    <div class="h-28 bg-slate-200 dark:bg-slate-800 rounded-3xl animate-pulse relative overflow-hidden">
+                        <div class="shimmer absolute inset-0"></div>
+                    </div>
+                `).join('');
+            },
+            setupSearch() {
+                const onInput = (e) => {
+                    const q = e.target.value.toLowerCase();
+                    const filtered = this.surahs.filter(s =>
+                        s.englishName.toLowerCase().includes(q) ||
+                        s.number.toString() === q
+                    );
+                    this.renderGrid(filtered);
+                };
+                document.getElementById('desktopSearch').oninput = onInput;
+                document.getElementById('mobileSearch').oninput = onInput;
+            },
+            toggleMobileSearch() {
+                const container = document.getElementById('mobileSearchContainer');
+                const hidden = container.classList.toggle('hidden');
+                document.getElementById('navSearch').classList.toggle('active-nav', !hidden);
+                if (!hidden) document.getElementById('mobileSearch').focus();
+            },
+            setupAudio() {
+                const el = document.getElementById('audioEl');
+                const btn = document.getElementById('mainPlayBtn');
+                const icon = document.getElementById('mPlayIcon');
+                const prog = document.getElementById('audioProg');
+                const uiIcon = document.getElementById('audioIcon');
+                btn.onclick = () => {
+                    if (el.paused) el.play();
+                    else el.pause();
+                };
+                el.onplay = () => {
+                    icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+                    uiIcon.classList.add('animate-spin-slow');
+                };
+                el.onpause = () => {
+                    icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                    uiIcon.classList.remove('animate-spin-slow');
+                };
+                el.ontimeupdate = () => {
+                    if (el.duration) {
+                        prog.style.width = (el.currentTime / el.duration * 100) + '%';
+                    }
+                };
+                el.onended = () => {
+                    this.isFullSurahPlaying = false;
+                    this.closeAudio();
+                };
+            },
+            async fetchIndex() {
+                try {
+                    const res = await fetch(`${API_BASE}/surah`);
+                    const data = await res.json();
+                    this.surahs = data.data;
+                    this.renderGrid(this.surahs);
+                } catch (e) {
+                    console.error("Failed to load surah index", e);
+                }
+            },
+            renderGrid(list) {
+                const grid = document.getElementById('surahGrid');
+                if (!list.length) {
+                    grid.innerHTML = '<p class="col-span-full py-20 text-center text-slate-400 font-bold">No results found...</p>';
+                    return;
+                }
+                grid.innerHTML = list.map(s => `
+                    <div onclick="app.openSurah(${s.number})" class="card fade-in bg-white p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between group cursor-pointer active:scale-95 transition-all">
+                        <div class="flex items-center gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center shadow-inner">
+                                ${s.number}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm tracking-tight group-hover:text-emerald-600 transition-colors">${s.englishName}</h4>
+                                <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-0.5">${s.numberOfAyahs} Verses</p>
+                            </div>
+                        </div>
+                        <div class="arabic-text text-2xl text-emerald-600/80">${s.name}</div>
+                    </div>
+                `).join('');
+            },
+            async openSurah(id) {
+                const s = this.surahs.find(x => x.number === id);
+                this.currentSurahId = id;
+                document.getElementById('homeView').classList.add('hidden');
+                document.getElementById('readerView').classList.remove('hidden');
+                document.getElementById('mobileSearchContainer').classList.add('hidden');
+                document.getElementById('arTitle').textContent = s.name;
+                document.getElementById('enTitle').textContent = s.englishName;
+                document.getElementById('metaType').textContent = s.revelationType;
+                document.getElementById('metaVerses').textContent = `${s.numberOfAyahs} Ayahs`;
+                document.getElementById('bismillah').style.display = (id === 1 || id === 9) ? 'none' : 'block';
+                document.getElementById('ayahContainer').innerHTML = `
+                    <div class="flex flex-col items-center py-32 gap-4">
+                        <div class="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                        <span class="text-xs font-black uppercase tracking-widest text-slate-400">Loading ${s.englishName}</span>
+                    </div>`;
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+                try {
+                    const [arRes, enRes] = await Promise.all([
+                        fetch(`${API_BASE}/surah/${id}`),
+                        fetch(`${API_BASE}/surah/${id}/en.asad`)
+                    ]);
+                    const ar = await arRes.json();
+                    const en = await enRes.json();
+                    this.renderAyahs(ar.data.ayahs, en.data.ayahs, s);
+                } catch (e) {
+                    console.error(e);
+                    this.showHome();
+                    alert("Could not load surah. Please check your connection.");
+                }
+            },
+            renderAyahs(arabic, english, surah) {
+                const container = document.getElementById('ayahContainer');
+                // Common Bismillah variants (with/without tatweel, small differences)
+                const bismillahPatterns = [
+                    /^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/u,
+                    /^بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ\s*/u,
+                    /^بسم الله الرحمن الرحيم\s*/u
+                ];
+                container.innerHTML = arabic.map((ayah, i) => {
+                    let arabicText = ayah.text.trim();
+                    // Remove Bismillah prefix ONLY from ayah 1 in surahs other than 1
+                    if (surah.number !== 1 && ayah.numberInSurah === 1) {
+                        for (const pattern of bismillahPatterns) {
+                            if (pattern.test(arabicText)) {
+                                arabicText = arabicText.replace(pattern, '').trim();
+                                break; // Stop after first match
+                            }
+                        }
+                    }
+                    const audioUrl = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.number}.mp3`;
+                    return `
+        <div class="relative group py-4">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black tracking-widest text-slate-400">
+                    ${surah.number}:${ayah.numberInSurah}
+                </div>
+                <div class="h-px flex-1 bg-slate-100 dark:border-slate-800"></div>
+                <button onclick="app.playSingleAyah('${audioUrl}', '${surah.englishName.replace(/'/g, "\\'")}', ${ayah.numberInSurah})"
+                        class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 flex items-center justify-center hover:bg-emerald-600 hover:text-white active:scale-90 transition-all shadow-sm">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+            <div class="arabic-text text-4xl sm:text-6xl text-right text-slate-800 dark:text-slate-100 mb-10 leading-[2.6]">
+                ${arabicText}
+            </div>
+            <div class="text-slate-500 dark:text-slate-400 text-lg leading-relaxed font-medium max-w-3xl">
+                ${english[i].text}
+            </div>
+        </div>`;
+                }).join('');
+            },
+            playAudio(url, surahName, ayahLabel) {
+                const player = document.getElementById('audioPlayer');
+                const audio = document.getElementById('audioEl');
+                const prog = document.getElementById('audioProg');
+                document.getElementById('playSurah').textContent = surahName;
+                document.getElementById('playAyah').textContent = ayahLabel === 'Full' ? 'Complete Surah' : `Ayah ${ayahLabel}`;
+                audio.src = url;
+                prog.style.width = '0%';
+                player.classList.remove('translate-y-48');
+                audio.play().catch(err => console.log("Playback prevented:", err));
+            },
+            playSingleAyah(url, surahName, ayahNum) {
+                if (this.isFullSurahPlaying) {
+                    document.getElementById('audioEl').pause();
+                    this.isFullSurahPlaying = false;
+                }
+                this.playAudio(url, surahName, ayahNum);
+            },
+            closeAudio() {
+                const audio = document.getElementById('audioEl');
+                audio.pause();
+                document.getElementById('audioPlayer').classList.add('translate-y-48');
+                this.isFullSurahPlaying = false;
+            },
+            showHome() {
+                document.getElementById('readerView').classList.add('hidden');
+                document.getElementById('homeView').classList.remove('hidden');
+                document.getElementById('navHome').classList.add('active-nav');
+                document.getElementById('navSearch').classList.remove('active-nav');
+                document.getElementById('mobileSearchContainer').classList.add('hidden');
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+        };
+        window.onload = () => {
+            app.init();
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+        };
+    </script>
+</body>
+</html>
